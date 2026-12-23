@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Seblak Bohay | Pedasnya Bikin Nagih</title>
+  <meta name="description" content="Website pemesanan Seblak Bohay: pilih menu, atur level pedas dan topping, tentukan jam pengambilan dan nomor meja.">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="topbar">
+    <span>🔥 <b>SEBLAK BOHAY</b> — Pedasnya Bikin Nagih!</span>
+    <span>Fresh dibuat saat dipesan • Ambil di meja sesuai jam pilihanmu</span>
+  </div>
+
+  <header>
+    <div class="brand"><span class="brand-mark">SB</span><span>SEBLAK <span style="color:var(--red)">BOHAY</span></span></div>
+    <nav aria-label="Navigasi utama">
+      <a href="#menu">Daftar Menu</a>
+      <a href="#keranjang">Keranjang</a>
+      <a href="#lacak">Lacak Pesanan</a>
+      <a href="#akun">Dashboard Saya</a>
+    </nav>
+    <button class="cart-pill" id="cartPill" type="button">Keranjang (<span id="cartCount">0</span>)</button>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div>
+        <span class="eyebrow">Pedas • Gurih • Nagih</span>
+        <h1>SEBLAK<br><span>BOHAY!</span></h1>
+        <p>Kuah merah menggoda, topping melimpah, dan pedas sesuai selera. Pilih menu favoritmu, atur level pedas, lalu tentukan jam pengambilan dan nomor mejamu.</p>
+        <div class="hero-actions">
+          <button class="btn btn-yellow" type="button" data-scroll="menu">Pilih Menu Sekarang</button>
+          <button class="btn btn-outline" type="button" data-scroll="lacak">Lacak Pesanan</button>
+        </div>
+      </div>
+      <div class="hero-photo">
+        <img src="/images/seblak-komplit.jpg" alt="Seblak komplit dengan topping melimpah">
+      </div>
+    </div>
+  </section>
+
+  <div class="feature-strip">
+    <div><strong>Racik Sesuai Selera</strong><span>Pilih level pedas favoritmu</span></div>
+    <div><strong>Topping Melimpah</strong><span>Tambah isian sesuai keinginan</span></div>
+    <div><strong>Ambil di Meja</strong><span>Tentukan jam pengambilan dan nomor meja</span></div>
+  </div>
+
+  <main>
+    <section class="section" id="menu">
+      <div class="section-head">
+        <div>
+          <div class="kicker">Menu andalan kami</div>
+          <h2>Pilih yang Bikin Ngiler</h2>
+        </div>
+        <p>Harga jelas, gambar menu asli, dan bisa disesuaikan dengan selera kamu.</p>
+      </div>
+      <div class="filters" id="filters">
+        <button class="filter active" type="button" data-category="Semua">Semua Menu</button>
+        <button class="filter" type="button" data-category="Minuman">Minuman</button>
+        <button class="filter" type="button" data-category="Seblak">Seblak</button>
+      </div>
+      <div class="menu-grid" id="menuGrid">
+        <div class="empty" style="grid-column:1/-1">Memuat daftar menu...</div>
+      </div>
+    </section>
+
+    <section class="section" id="keranjang">
+      <div class="section-head">
+        <div>
+          <div class="kicker">Siap disantap?</div>
+          <h2>Keranjang Belanja</h2>
+        </div>
+        <p>Periksa item, ubah jumlah, dan lihat total harga sebelum membuat pesanan.</p>
+      </div>
+      <div class="panels">
+        <div class="panel">
+          <h3>Pesanan Kamu</h3>
+          <div id="cartList" class="cart-list"></div>
+          <div id="cartSummary" class="summary"></div>
+        </div>
+        <div class="panel">
+          <h3>Checkout</h3>
+          <div class="notice" id="checkoutNotice"></div>
+          <form id="checkoutForm" novalidate>
+            <div class="field">
+              <label for="customerName">Nama pelanggan *</label>
+              <input id="customerName" required maxlength="70" placeholder="Nama kamu" autocomplete="name">
+            </div>
+            <div class="field">
+              <label for="customerPhone">Nomor WhatsApp *</label>
+              <input id="customerPhone" required inputmode="tel" maxlength="20" placeholder="08xxxxxxxxxx" autocomplete="tel">
+              <p class="field-hint">Hanya angka, spasi, tanda hubung, atau awalan + (9–15 digit).</p>
+            </div>
+            <div class="two-fields">
+              <div class="field">
+                <label for="pickupTime">Jam pengambilan *</label>
+                <input id="pickupTime" type="time" required>
+              </div>
+              <div class="field">
+                <label for="tableNumber">Nomor meja *</label>
+                <input id="tableNumber" type="number" min="1" max="99" required placeholder="1–99" inputmode="numeric">
+              </div>
+            </div>
+            <div class="field">
+              <label for="paymentMethod">Metode pembayaran</label>
+              <select id="paymentMethod" required></select>
+            </div>
+            <button class="btn btn-red wide" id="checkoutSubmit" type="submit">Buat Pesanan</button>
+            <p class="field-hint" style="margin-top:10px">Pesanan akan diambil di meja yang dipilih pada jam pengambilan. Pembayaran online hanya simulasi dan dikonfirmasi oleh kasir/admin.</p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="lacak">
+      <div class="section-head">
+        <div>
+          <div class="kicker">Update pesanan</div>
+          <h2>Pelacakan Pesanan</h2>
+        </div>
+        <p>Masukkan nomor pesanan untuk melihat status terkini. Pesanan yang dibuat di perangkat ini juga tampil di bawah.</p>
+      </div>
+      <div class="panels">
+        <div class="panel">
+          <h3>Cari Pesanan</h3>
+          <form id="trackForm" novalidate>
+            <div class="field">
+              <label for="trackNumber">Nomor pesanan</label>
+              <input id="trackNumber" placeholder="Contoh: SB-20261223-1234" required>
+            </div>
+            <button class="btn btn-dark wide" type="submit">Lacak Sekarang</button>
+          </form>
+          <div id="trackResult" style="margin-top:14px"></div>
+        </div>
+        <div class="panel">
+          <h3>Pesanan di Perangkat Ini</h3>
+          <div id="recentOrders"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="akun">
+      <div class="section-head">
+        <div>
+          <div class="kicker">Area pelanggan</div>
+          <h2>Dashboard Pengguna</h2>
+        </div>
+        <p>Riwayat transaksi dan menu favorit tersimpan di browser yang sama. Tidak perlu membuat akun untuk memesan.</p>
+      </div>
+      <div class="panels">
+        <div class="panel">
+          <h3>Ringkasan Belanja</h3>
+          <div class="sum-row"><span>Total transaksi</span><strong id="totalOrders">0</strong></div>
+          <div class="sum-row"><span>Total belanja</span><strong id="totalSpent">Rp0</strong></div>
+          <h3 style="margin-top:22px">Menu Favorit</h3>
+          <div class="favorites" id="favorites"></div>
+          <p class="field-hint" style="margin-top:10px">Menu favorit berisi maksimal lima menu yang terakhir kamu pilih.</p>
+        </div>
+        <div class="panel">
+          <h3>Riwayat Transaksi</h3>
+          <div id="historyList" class="history-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div>
+      <strong style="font-size:1.2rem">SEBLAK BOHAY</strong><br>
+      <span>Pedasnya bikin nagih, toppingnya bikin bahagia.</span>
+    </div>
+    <div class="footer-links">
+      <span>Website pemesanan makanan • 2026</span>
+      <a href="/admin.html">Panel Admin</a>
+    </div>
+  </footer>
+
+  <div class="modal-backdrop" id="productModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">Detail Produk</h3>
+        <button class="close" id="closeProductModal" type="button" aria-label="Tutup">×</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

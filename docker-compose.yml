@@ -1,0 +1,65 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: seblak-bohay-db
+    environment:
+      POSTGRES_DB: ${DB_NAME:-seblak_bohay}
+      POSTGRES_USER: ${DB_USER:-seblak}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-seblak_secret}
+      TZ: Asia/Jakarta
+      PGTZ: Asia/Jakarta
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-seblak} -d ${DB_NAME:-seblak_bohay}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    container_name: seblak-bohay-backend
+    environment:
+      DATABASE_URL: postgres://${DB_USER:-seblak}:${DB_PASSWORD:-seblak_secret}@db:5432/${DB_NAME:-seblak_bohay}
+      JWT_SECRET: ${JWT_SECRET:-seblak-bohay-dev-secret-change-me}
+      JWT_EXPIRES_IN: 12h
+      PORT: 3000
+      TZ: Asia/Jakarta
+      DATASET_DIR: /app/dataset
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_NAME: ${ADMIN_NAME:-Administrator}
+    volumes:
+      - ./dataset:/app/dataset:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: seblak-bohay-frontend
+    ports:
+      - "${APP_PORT:-8080}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  db_data:

@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel Admin | Seblak Bohay</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="admin-body">
+  <div id="loginView" class="login-view">
+    <div class="login-card">
+      <div class="brand admin-brand">
+        <span class="brand-mark">SB</span>
+        <span>SEBLAK <span style="color:var(--red)">BOHAY</span></span>
+      </div>
+      <div class="login-copy">
+        <span class="kicker">Area Terbatas</span>
+        <h1>Panel Admin</h1>
+        <p>Masuk untuk mengelola pesanan, kasir, dan ketersediaan menu.</p>
+      </div>
+      <div class="notice error" id="loginError"></div>
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="loginUsername">Username</label>
+          <input id="loginUsername" autocomplete="username" required placeholder="username admin">
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="password">
+        </div>
+        <button class="btn btn-red wide" id="loginSubmit" type="submit">Masuk</button>
+      </form>
+      <p class="field-hint login-hint">Belum punya akun admin? Lihat cara menambahkannya di README (menu <b>create-admin</b>).</p>
+      <a class="login-back" href="/">← Kembali ke halaman pemesanan</a>
+    </div>
+  </div>
+
+  <div id="adminView" class="admin-shell hidden">
+    <aside class="admin-sidebar">
+      <div>
+        <div class="brand admin-brand">
+          <span class="brand-mark">SB</span>
+          <span>SEBLAK<br><span style="color:var(--yellow)">BOHAY</span></span>
+        </div>
+        <nav class="admin-nav" aria-label="Menu admin">
+          <button class="admin-nav-btn active" type="button" data-tab="dashboard">
+            <span>▦</span> Dashboard
+          </button>
+          <button class="admin-nav-btn" type="button" data-tab="orders">
+            <span>🧾</span> Pesanan
+          </button>
+          <button class="admin-nav-btn" type="button" data-tab="cashier">
+            <span>🛒</span> Kasir
+          </button>
+          <button class="admin-nav-btn" type="button" data-tab="menu">
+            <span>🍜</span> Ketersediaan Menu
+          </button>
+        </nav>
+      </div>
+      <div class="sidebar-footer">
+        <a href="/" target="_blank" rel="noopener">Lihat Website ↗</a>
+        <button class="btn btn-ghost btn-small wide" id="logoutBtn" type="button">Logout</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <div>
+          <div class="kicker">Panel Admin</div>
+          <h1 id="pageTitle">Dashboard</h1>
+        </div>
+        <div class="admin-user">
+          <span id="adminName">Admin</span>
+          <small id="adminUsername"></small>
+        </div>
+      </header>
+
+      <div class="admin-content">
+        <section id="tab-dashboard" class="admin-tab">
+          <div class="stat-grid" id="statGrid"></div>
+          <div class="admin-two-col">
+            <div class="panel">
+              <h3>Status Pesanan</h3>
+              <div id="statusBreakdown"></div>
+            </div>
+            <div class="panel">
+              <h3>Menu Terlaris</h3>
+              <div id="topMenus"></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Pesanan Terbaru</h3>
+              <button class="btn btn-ghost btn-small" id="refreshDashboard" type="button">Muat ulang</button>
+            </div>
+            <div id="dashboardRecent"></div>
+          </div>
+        </section>
+
+        <section id="tab-orders" class="admin-tab hidden">
+          <div class="toolbar">
+            <input id="orderSearch" type="search" placeholder="Cari nomor, nama, meja, atau telepon...">
+            <select id="orderStatusFilter" aria-label="Filter status">
+              <option value="">Semua status</option>
+              <option value="received">Pesanan diterima</option>
+              <option value="cooking">Sedang dimasak</option>
+              <option value="ready">Siap diambil</option>
+              <option value="completed">Selesai</option>
+              <option value="cancelled">Dibatalkan</option>
+            </select>
+            <button class="btn btn-dark btn-small" id="refreshOrders" type="button">Muat ulang</button>
+          </div>
+          <div class="panel table-wrap">
+            <div id="ordersTable"></div>
+          </div>
+        </section>
+
+        <section id="tab-cashier" class="admin-tab hidden">
+          <div class="cashier-layout">
+            <div class="panel cashier-menu-panel">
+              <div class="panel-head">
+                <h3>Pilih Menu</h3>
+                <span class="field-hint">Klik menu untuk mengatur varian dan menambah ke pesanan kasir.</span>
+              </div>
+              <div class="cashier-menu-grid" id="cashierMenuGrid"></div>
+            </div>
+
+            <div class="cashier-right">
+              <div class="panel">
+                <div class="panel-head">
+                  <h3>Pesanan Kasir</h3>
+                  <button class="btn btn-ghost btn-small" id="clearCashierCart" type="button">Kosongkan</button>
+                </div>
+                <div id="cashierCart"></div>
+                <div id="cashierSummary" class="summary"></div>
+              </div>
+
+              <div class="panel">
+                <h3>Data Pelanggan</h3>
+                <div class="notice" id="cashierNotice"></div>
+                <form id="cashierForm" novalidate>
+                  <div class="field">
+                    <label for="cashierName">Nama pelanggan *</label>
+                    <input id="cashierName" maxlength="70" required placeholder="Nama pelanggan">
+                  </div>
+                  <div class="field">
+                    <label for="cashierPhone">Nomor WhatsApp *</label>
+                    <input id="cashierPhone" inputmode="tel" maxlength="20" required placeholder="08xxxxxxxxxx">
+                  </div>
+                  <div class="two-fields">
+                    <div class="field">
+                      <label for="cashierPickupTime">Jam pengambilan *</label>
+                      <input id="cashierPickupTime" type="time" required>
+                    </div>
+                    <div class="field">
+                      <label for="cashierTableNumber">Nomor meja *</label>
+                      <input id="cashierTableNumber" type="number" min="1" max="99" required placeholder="1–99">
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="cashierPaymentMethod">Metode pembayaran</label>
+                    <select id="cashierPaymentMethod" required></select>
+                  </div>
+                  <div class="field hidden" id="cashReceivedField">
+                    <label for="cashierCashReceived">Uang tunai diterima *</label>
+                    <input id="cashierCashReceived" type="number" min="0" step="500" placeholder="Contoh: 100000">
+                    <p class="field-hint">Kembalian: <b id="cashierChange">Rp0</b></p>
+                  </div>
+                  <button class="btn btn-red wide" id="cashierSubmit" type="submit">Simpan Pesanan &amp; Cetak Struk</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-menu" class="admin-tab hidden">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>Ketersediaan Menu</h3>
+                <p class="field-hint">Menu yang dinonaktifkan tidak tampil di halaman pelanggan. Harga dan nama dapat diperbarui melalui <code>dataset/menu.csv</code> lalu restart backend.</p>
+              </div>
+              <button class="btn btn-ghost btn-small" id="refreshMenu" type="button">Muat ulang</button>
+            </div>
+            <div id="adminMenuList"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="adminModal" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+    <div class="modal modal-wide">
+      <div class="modal-head">
+        <h3 id="adminModalTitle">Detail</h3>
+        <button class="close" id="closeAdminModal" type="button" aria-label="Tutup">×</button>
+      </div>
+      <div id="adminModalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

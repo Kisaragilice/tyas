@@ -1,0 +1,23 @@
+no,skenario,hasil_diharapkan,status_setelah_rebuild,catatan
+1,Membuka katalog,Tujuh menu tampil,Sesuai,Data menu diambil dari API GET /api/menu
+2,Filter Minuman,Dua menu tampil,Sesuai,Filter dilakukan di frontend
+3,Filter Seblak,Lima menu tampil,Sesuai,Filter dilakukan di frontend
+4,Memilih topping Bakso dan Telur,Tambahan Rp7.000,Sesuai,Harga dihitung ulang di server
+5,Jumlah porsi 1 dan 20 (batas valid),Item diterima,Sesuai,Validasi 1-20 di modal
+6,Jumlah porsi 0 dan 21 (luar batas),Item ditolak,Sesuai,Validasi bilangan bulat dan rentang
+7,Jumlah porsi 1.5 dan kosong,Item ditolak,Sesuai,Validasi Number.isInteger
+8,Menambah jumlah di keranjang,Total dihitung ulang,Sesuai,Subtotal dan biaya layanan diperbarui
+9,Memuat ulang halaman,Isi keranjang tetap,Sesuai,Keranjang disimpan di localStorage
+10,Nama kosong atau satu karakter,Checkout ditolak,Sesuai,Validasi minimal 2 karakter
+11,Nomor telepon 8 digit,Checkout ditolak,Sesuai,Validasi 9-15 digit
+12,Nomor berisi huruf "abc081234567",Checkout ditolak,Sesuai,Validasi server dan klien menolak huruf
+13,Nomor meja di luar 1-99,Checkout ditolak,Sesuai,Validasi nomor meja
+14,Jam pengambilan tidak valid,Checkout ditolak,Sesuai,Format HH:MM divalidasi
+15,Seluruh data valid,Nomor pesanan dibuat,Sesuai,Nomor dibuat server dan disimpan ke database
+16,Checkout saat keranjang kosong,Muncul peringatan,Sesuai,Peringatan di panel checkout
+17,Lacak nomor benar (huruf kecil),Pesanan ditemukan,Sesuai,Pencarian case-insensitive di server
+18,Lacak nomor yang tidak ada,Pesanan tidak ditemukan,Sesuai,Respons 404 dengan pesan jelas
+19,Mengubah harga di localStorage menjadi Rp1,Perubahan ditolak,Sesuai,Harga dihitung ulang dari database
+20,Admin memperbarui status pesanan,Status berubah sesuai proses,Sesuai,Panel admin PATCH /api/admin/orders/:id/status
+21,Admin menandai pesanan lunas,Status pembayaran berubah,Sesuai,Panel admin PATCH /api/admin/orders/:id/payment
+22,Kasir membuat pesanan tunai di meja,Kembalian dihitung otomatis,Sesuai,Panel kasir menyimpan cash_received dan change_amount

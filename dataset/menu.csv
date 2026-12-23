@@ -1,0 +1,8 @@
+id,code,name,category,price,image,description,available,sort_order
+aqua,M01,Aqua Gelas,Minuman,1000,/images/aqua.jpg,"Air mineral gelas 220 ml, teman makan seblak.",true,1
+esteh,M02,Es Teh,Minuman,5000,/images/es-teh.jpg,"Es teh manis segar untuk menemani pedasnya seblak.",true,2
+tulang,M03,Seblak Tulang,Seblak,15000,/images/seblak-tulang.jpg,Seblak gurih dengan tulang berbumbu dan kuah pedas.,true,3
+seafood,M04,Seblak Seafood,Seblak,20000,/images/seblak-seafood.jpg,Seblak kuah merah dengan seafood yang menggoda.,true,4
+enoki,M05,Seblak Enoki,Seblak,15000,/images/seblak-enoki.jpg,Seblak dengan jamur enoki dan kuah pedas gurih.,true,5
+komplit,M06,Seblak Komplit,Seblak,25000,/images/seblak-komplit.jpg,Porsi komplit dengan topping melimpah untuk pencinta seblak.,true,6
+ceker,M07,Seblak Ceker,Seblak,20000,/images/seblak-ceker.jpg,Ceker berbumbu dalam kuah seblak merah yang kaya rasa.,true,7
