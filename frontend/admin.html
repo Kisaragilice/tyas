@@ -38,7 +38,8 @@
   </div>
 
   <div id="adminView" class="admin-shell hidden">
-    <aside class="admin-sidebar">
+    <div class="admin-sidebar-backdrop" id="adminSidebarBackdrop"></div>
+    <aside class="admin-sidebar" id="adminSidebar">
       <div>
         <div class="brand admin-brand">
           <span class="brand-mark">SB</span>
@@ -67,9 +68,14 @@
 
     <main class="admin-main">
       <header class="admin-topbar">
-        <div>
-          <div class="kicker">Panel Admin</div>
-          <h1 id="pageTitle">Dashboard</h1>
+        <div class="admin-topbar-left">
+          <button class="admin-menu-toggle" id="adminMenuToggle" type="button" aria-label="Buka menu admin" aria-expanded="false" aria-controls="adminSidebar">
+            <span></span><span></span><span></span>
+          </button>
+          <div>
+            <div class="kicker">Panel Admin</div>
+            <h1 id="pageTitle">Dashboard</h1>
+          </div>
         </div>
         <div class="admin-user">
           <span id="adminName">Admin</span>
@@ -95,7 +101,7 @@
               <h3>Pesanan Terbaru</h3>
               <button class="btn btn-ghost btn-small" id="refreshDashboard" type="button">Muat ulang</button>
             </div>
-            <div id="dashboardRecent"></div>
+            <div id="dashboardRecent" class="table-scroll"></div>
           </div>
         </section>
 

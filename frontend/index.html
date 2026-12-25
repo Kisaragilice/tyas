@@ -15,17 +15,35 @@
   </div>
 
   <header>
-    <div class="brand"><span class="brand-mark">SB</span><span>SEBLAK <span style="color:var(--red)">BOHAY</span></span></div>
-    <nav aria-label="Navigasi utama">
+    <button class="nav-toggle" id="navToggle" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mainNav">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="brand" id="brandHome"><span class="brand-mark">SB</span><span>SEBLAK <span style="color:var(--red)">BOHAY</span></span></div>
+    <nav id="mainNav" aria-label="Navigasi utama">
       <a href="#menu">Daftar Menu</a>
       <a href="#keranjang">Keranjang</a>
       <a href="#lacak">Lacak Pesanan</a>
       <a href="#akun">Dashboard Saya</a>
     </nav>
     <button class="cart-pill" id="cartPill" type="button">Keranjang (<span id="cartCount">0</span>)</button>
+    <button class="mobile-pin" id="mobilePin" type="button" aria-label="Buka profil">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/>
+        <circle cx="12" cy="10" r="2.6"/>
+      </svg>
+    </button>
   </header>
+  <div class="nav-backdrop" id="navBackdrop"></div>
 
   <section class="hero">
+    <button class="mobile-featured" type="button" data-open-product="komplit" aria-label="Lihat Seblak Komplit">
+      <span class="mf-copy">
+        <span>Menu andalan</span>
+        <strong>Seblak Komplit</strong>
+        <small>Rp 25.000 • topping melimpah</small>
+      </span>
+      <img src="/images/seblak-komplit.jpg" alt="Seblak Komplit">
+    </button>
     <div class="hero-inner">
       <div>
         <span class="eyebrow">Pedas • Gurih • Nagih</span>
@@ -57,6 +75,7 @@
         </div>
         <p>Harga jelas, gambar menu asli, dan bisa disesuaikan dengan selera kamu.</p>
       </div>
+      <h2 class="mobile-screen-title">Makanan &amp; Minuman</h2>
       <div class="filters" id="filters">
         <button class="filter active" type="button" data-category="Semua">Semua Menu</button>
         <button class="filter" type="button" data-category="Minuman">Minuman</button>
@@ -75,13 +94,16 @@
         </div>
         <p>Periksa item, ubah jumlah, dan lihat total harga sebelum membuat pesanan.</p>
       </div>
+      <h2 class="mobile-screen-title">Keranjang</h2>
       <div class="panels">
-        <div class="panel">
+        <div class="panel cart-panel">
           <h3>Pesanan Kamu</h3>
           <div id="cartList" class="cart-list"></div>
           <div id="cartSummary" class="summary"></div>
+          <button class="btn btn-red wide mobile-go-checkout" id="mobileGoCheckout" type="button">Buat pesanan</button>
         </div>
-        <div class="panel">
+        <div class="panel checkout-panel">
+          <button class="mobile-back-btn mobile-back-cart" id="mobileBackToCart" type="button">‹ Kembali ke keranjang</button>
           <h3>Checkout</h3>
           <div class="notice" id="checkoutNotice"></div>
           <form id="checkoutForm" novalidate>
@@ -123,6 +145,7 @@
         </div>
         <p>Masukkan nomor pesanan untuk melihat status terkini. Pesanan yang dibuat di perangkat ini juga tampil di bawah.</p>
       </div>
+      <h2 class="mobile-screen-title">Lacak Pesanan</h2>
       <div class="panels">
         <div class="panel">
           <h3>Cari Pesanan</h3>
@@ -150,6 +173,24 @@
         </div>
         <p>Riwayat transaksi dan menu favorit tersimpan di browser yang sama. Tidak perlu membuat akun untuk memesan.</p>
       </div>
+      <div class="mobile-profile-head">
+        <h2>Profil</h2>
+        <div class="profile-row">
+          <span class="profile-avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+          </span>
+          <div>
+            <strong>Tamu</strong>
+            <small>Data pesanan tersimpan di perangkat ini</small>
+          </div>
+        </div>
+        <div class="mobile-profile-menu">
+          <button type="button" data-mobile-jump="orders"><span>▤</span> Daftar pesanan</button>
+          <button type="button" data-mobile-jump="orders"><span>⌕</span> Lacak pesanan</button>
+          <button type="button" data-mobile-jump="home"><span>♡</span> Menu favorit</button>
+          <button type="button" data-mobile-jump="cart"><span>▭</span> Metode pembayaran</button>
+        </div>
+      </div>
       <div class="panels">
         <div class="panel">
           <h3>Ringkasan Belanja</h3>
@@ -164,8 +205,29 @@
           <div id="historyList" class="history-list"></div>
         </div>
       </div>
+      <p class="mobile-profile-foot">© 2026 Seblak Bohay — Pedasnya bikin nagih!</p>
     </section>
   </main>
+
+  <nav class="mobile-bottom-nav" aria-label="Navigasi bawah">
+    <button type="button" data-mobile-view="home" class="active" aria-label="Beranda">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
+      <span class="sr-only">Beranda</span>
+    </button>
+    <button type="button" data-mobile-view="cart" aria-label="Keranjang">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 7H6"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg>
+      <span class="mobile-cart-count" id="mobileCartCount">0</span>
+      <span class="sr-only">Keranjang</span>
+    </button>
+    <button type="button" data-mobile-view="orders" aria-label="Pesanan">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v18l-2-1.3L13 21l-1-1-1 1-2-1.3L7 21V3Z"/><path d="M9.5 8h5M9.5 12h5"/></svg>
+      <span class="sr-only">Pesanan</span>
+    </button>
+    <button type="button" data-mobile-view="profile" aria-label="Profil">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+      <span class="sr-only">Profil</span>
+    </button>
+  </nav>
 
   <footer class="footer">
     <div>

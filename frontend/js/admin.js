@@ -64,7 +64,20 @@
     adminModalTitle: document.getElementById('adminModalTitle'),
     adminModalBody: document.getElementById('adminModalBody'),
     closeAdminModal: document.getElementById('closeAdminModal'),
+    adminMenuToggle: document.getElementById('adminMenuToggle'),
+    adminSidebarBackdrop: document.getElementById('adminSidebarBackdrop'),
   };
+
+  function closeAdminNav() {
+    document.body.classList.remove('admin-nav-open');
+    if (elements.adminMenuToggle) elements.adminMenuToggle.setAttribute('aria-expanded', 'false');
+  }
+
+  function toggleAdminNav() {
+    const open = !document.body.classList.contains('admin-nav-open');
+    document.body.classList.toggle('admin-nav-open', open);
+    if (elements.adminMenuToggle) elements.adminMenuToggle.setAttribute('aria-expanded', String(open));
+  }
 
   function loadJSON(key, fallback) {
     try {
@@ -91,6 +104,7 @@
   function showLoginView() {
     elements.loginView.classList.remove('hidden');
     elements.adminView.classList.add('hidden');
+    closeAdminNav();
   }
 
   function showAdminView() {
@@ -135,6 +149,7 @@
 
   function showTab(tab) {
     currentTab = tab;
+    closeAdminNav();
     const titles = {
       dashboard: 'Dashboard',
       orders: 'Kelola Pesanan',
@@ -216,27 +231,39 @@
         ${orders
           .map(
             (order) => `<tr>
-              <td>
-                <span class="order-number-cell">${SB.escapeHTML(order.order_number)}</span>
-                <span class="order-sub">${SB.formatDateTime(order.created_at)}</span>
-                <span class="order-sub">${order.source === 'cashier' ? 'Kasir' : 'Online'}</span>
+              <td data-label="Pesanan">
+                <div class="cell-main">
+                  <span class="order-number-cell">${SB.escapeHTML(order.order_number)}</span>
+                  <span class="order-sub">${SB.formatDateTime(order.created_at)}</span>
+                  <span class="order-sub">${order.source === 'cashier' ? 'Kasir' : 'Online'}</span>
+                </div>
               </td>
-              <td>
-                <strong>${SB.escapeHTML(order.customer_name)}</strong>
-                <span class="order-sub">${SB.escapeHTML(order.customer_phone)}</span>
+              <td data-label="Pelanggan">
+                <div class="cell-main">
+                  <strong>${SB.escapeHTML(order.customer_name)}</strong>
+                  <span class="order-sub">${SB.escapeHTML(order.customer_phone)}</span>
+                </div>
               </td>
-              <td>
-                <strong>Jam ${SB.escapeHTML(order.pickup_time)}</strong>
-                <span class="order-sub">Meja ${SB.escapeHTML(order.table_number)}</span>
+              <td data-label="Pengambilan">
+                <div class="cell-main">
+                  <strong>Jam ${SB.escapeHTML(order.pickup_time)}</strong>
+                  <span class="order-sub">Meja ${SB.escapeHTML(order.table_number)}</span>
+                </div>
               </td>
-              <td style="max-width:230px">${formatShortItems(order)}</td>
-              <td>
-                <strong>${SB.rupiah(order.total)}</strong>
-                <span class="order-sub">${SB.paymentStatusChip(order.payment_status)}</span>
+              <td data-label="Item">
+                <div class="cell-main" style="max-width:230px">${formatShortItems(order)}</div>
               </td>
-              <td>${SB.statusChip(order.status)}</td>
-              <td>
-                <div class="table-actions">
+              <td data-label="Total">
+                <div class="cell-main">
+                  <strong>${SB.rupiah(order.total)}</strong>
+                  <span class="order-sub">${SB.paymentStatusChip(order.payment_status)}</span>
+                </div>
+              </td>
+              <td data-label="Status">
+                <div class="cell-main">${SB.statusChip(order.status)}</div>
+              </td>
+              <td data-label="Aksi">
+                <div class="cell-main table-actions">
                   <button class="btn btn-dark btn-small" type="button" data-order-detail="${order.id}">Detail</button>
                 </div>
               </td>
@@ -945,6 +972,8 @@
   function bindEvents() {
     elements.loginForm.addEventListener('submit', handleLogin);
     elements.logoutBtn.addEventListener('click', () => logout());
+    elements.adminMenuToggle?.addEventListener('click', toggleAdminNav);
+    elements.adminSidebarBackdrop?.addEventListener('click', closeAdminNav);
 
     elements.navButtons.forEach((button) => {
       button.addEventListener('click', () => showTab(button.dataset.tab));
@@ -989,7 +1018,9 @@
       if (event.target === elements.adminModal) closeModal();
     });
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && elements.adminModal.classList.contains('open')) closeModal();
+      if (event.key !== 'Escape') return;
+      if (elements.adminModal.classList.contains('open')) closeModal();
+      closeAdminNav();
     });
 
     elements.cashierMenuGrid.addEventListener('click', (event) => {

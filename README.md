@@ -8,7 +8,7 @@ Rebuild dari website pemesanan Seblak Bohay yang sebelumnya berupa **satu file `
 - **Docker Compose** — cukup satu perintah untuk menjalankan/menghentikan semuanya.
 - **Dataset** — folder `dataset/` berisi data menu, topping, contoh pesanan, dan skenario pengujian.
 
-Tampilan mengikuti UI/UX versi jurnal (merah–kuning, beranda, katalog, keranjang, checkout, pelacakan, dashboard pengguna), **bukan** `design.jpeg`. Bagian yang kurang rapi pada UI/UX lama ikut diperbaiki (fokus input, urutan navigasi mobile, pilihan level pedas berupa tombol, progress status pesanan, tabel admin responsif, dsb.).
+Tampilan pelanggan memakai dua varian: **desktop** mengikuti UI/UX versi jurnal (merah–kuning, beranda, katalog, keranjang, checkout, pelacakan, dashboard pengguna), sedangkan **mobile** dirombak mengikuti `design.jpeg` (header hamburger, kartu menu andalan, katalog 2 kolom, halaman detail produk, keranjang/checkout terpisah, navigasi bawah). Bagian yang kurang rapi pada UI/UX lama ikut diperbaiki (fokus input, pilihan level pedas berupa tombol, progress status pesanan, tabel admin responsif, dsb.).
 
 ---
 
@@ -75,7 +75,7 @@ Tiga temuan yang gagal pada pengujian jurnal (nomor telepon berhuruf, harga `loc
 ├── .env.example                # contoh konfigurasi opsional (copy ke .env)
 ├── README.md
 ├── Jurnal-Seblak-Bohay.pdf     # referensi jurnal
-├── design.jpeg                 # desain lama (tidak dipakai)
+├── design.jpeg                 # referensi desain tampilan mobile
 │
 ├── database/
 │   └── init.sql                # skema tabel: admins, menu_items, toppings, orders, order_items, order_item_toppings

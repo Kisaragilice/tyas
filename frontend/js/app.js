@@ -42,7 +42,48 @@
     modalTitle: document.getElementById('modalTitle'),
     modalBody: document.getElementById('modalBody'),
     closeProductModal: document.getElementById('closeProductModal'),
+    navToggle: document.getElementById('navToggle'),
+    navBackdrop: document.getElementById('navBackdrop'),
+    mainNav: document.getElementById('mainNav'),
+    mobilePin: document.getElementById('mobilePin'),
+    mobileCartCount: document.getElementById('mobileCartCount'),
+    mobileGoCheckout: document.getElementById('mobileGoCheckout'),
+    mobileBackToCart: document.getElementById('mobileBackToCart'),
+    keranjang: document.getElementById('keranjang'),
+    mobileNavButtons: [...document.querySelectorAll('[data-mobile-view]')],
   };
+
+  const MOBILE_QUERY = window.matchMedia('(max-width: 720px)');
+  const VIEW_BY_ID = {
+    menu: 'home',
+    keranjang: 'cart',
+    lacak: 'orders',
+    akun: 'profile',
+  };
+
+  function isMobile() {
+    return MOBILE_QUERY.matches;
+  }
+
+  function setMobileView(view) {
+    if (!['home', 'cart', 'orders', 'profile'].includes(view)) return;
+    document.body.dataset.view = view;
+    elements.mobileNavButtons.forEach((button) => {
+      button.classList.toggle('active', button.dataset.mobileView === view);
+    });
+    if (elements.keranjang) elements.keranjang.classList.remove('show-checkout');
+  }
+
+  function closeNav() {
+    document.body.classList.remove('nav-open');
+    if (elements.navToggle) elements.navToggle.setAttribute('aria-expanded', 'false');
+  }
+
+  function toggleNav() {
+    const open = !document.body.classList.contains('nav-open');
+    document.body.classList.toggle('nav-open', open);
+    if (elements.navToggle) elements.navToggle.setAttribute('aria-expanded', String(open));
+  }
 
   function loadJSON(key, fallback) {
     try {
@@ -76,8 +117,17 @@
   }
 
   function scrollToSection(id) {
+    if (isMobile() && VIEW_BY_ID[id]) {
+      setMobileView(VIEW_BY_ID[id]);
+      if (id === 'keranjang') elements.keranjang?.classList.remove('show-checkout');
+    }
     const target = document.getElementById(id);
-    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!target) return;
+    if (isMobile()) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }
 
   function showNotice(message, isError = false) {
@@ -184,6 +234,24 @@
     renderDashboard();
   }
 
+  function toggleFavorite(id) {
+    const product = menu.find((item) => item.id === id);
+    if (!product) return;
+    if (favorites.includes(id)) {
+      favorites = favorites.filter((favoriteId) => favoriteId !== id);
+    } else {
+      favorites = [id, ...favorites.filter((favoriteId) => favoriteId !== id)].slice(0, 5);
+    }
+    persistFavorites();
+    renderMenu();
+    renderDashboard();
+    SB.showToast(
+      favorites.includes(id)
+        ? `${product.name} ditambahkan ke favorit.`
+        : `${product.name} dihapus dari favorit.`
+    );
+  }
+
   function renderMenu() {
     const list = menu.filter(
       (item) => activeCategory === 'Semua' || item.category === activeCategory
@@ -193,20 +261,22 @@
       return;
     }
     elements.menuGrid.innerHTML = list
-      .map(
-        (item) => `<article class="menu-card">
+      .map((item) => {
+        const isFavorite = favorites.includes(item.id);
+        return `<article class="menu-card">
           <img src="${SB.escapeHTML(item.image)}" alt="${SB.escapeHTML(item.name)}" loading="lazy">
+          <button class="menu-fav ${isFavorite ? 'active' : ''}" type="button" data-toggle-favorite="${SB.escapeHTML(item.id)}" aria-label="${isFavorite ? 'Hapus dari favorit' : 'Tambah ke favorit'}" aria-pressed="${isFavorite}">${isFavorite ? '♥' : '♡'}</button>
           <div class="menu-content">
             <span class="menu-tag">${SB.escapeHTML(item.category)}</span>
             <h3>${SB.escapeHTML(item.name)}</h3>
             <p>${SB.escapeHTML(item.description)}</p>
             <div class="menu-bottom">
               <span class="price">${SB.rupiah(item.price)}</span>
-              <button class="add-btn" type="button" data-open-product="${SB.escapeHTML(item.id)}">Pilih</button>
+              <button class="add-btn" type="button" data-open-product="${SB.escapeHTML(item.id)}" aria-label="Pilih ${SB.escapeHTML(item.name)}">Pilih</button>
             </div>
           </div>
-        </article>`
-      )
+        </article>`;
+      })
       .join('');
   }
 
@@ -262,7 +332,7 @@
             : `<p class="field-hint" style="margin-bottom:12px">Level pedas dan topping tidak berlaku untuk minuman.</p>
                <input type="hidden" name="spice" value="0">`
         }
-        <div class="field">
+        <div class="field qty-field">
           <label for="quantity">Jumlah porsi (1–20)</label>
           <input id="quantity" type="number" min="1" max="20" value="1" required inputmode="numeric">
         </div>
@@ -276,13 +346,28 @@
           <div class="sum-row"><span>Jumlah</span><strong id="modalQty">1 porsi</strong></div>
           <div class="sum-row total"><span>Estimasi total</span><strong id="modalTotal">${SB.rupiah(product.price)}</strong></div>
         </div>
-        <button class="btn btn-red wide" id="addToCartBtn" type="submit">Tambah ke Keranjang • ${SB.rupiah(product.price)}</button>
+        <div class="modal-submit-bar">
+          <div class="mobile-qty-stepper" aria-label="Atur jumlah porsi">
+            <button type="button" data-qty-step="-1" aria-label="Kurangi jumlah">−</button>
+            <strong id="mobileQtyValue">1</strong>
+            <button type="button" data-qty-step="1" aria-label="Tambah jumlah">+</button>
+          </div>
+          <button class="btn btn-red wide" id="addToCartBtn" data-price="${SB.rupiah(product.price)}" type="submit">Tambah ke Keranjang • ${SB.rupiah(product.price)}</button>
+        </div>
       </form>`;
 
     const form = document.getElementById('productForm');
     form.addEventListener('submit', addToCart);
     form.addEventListener('change', updateModalPrice);
     form.addEventListener('input', updateModalPrice);
+    form.querySelector('.mobile-qty-stepper')?.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-qty-step]');
+      if (!button) return;
+      const quantityInput = document.getElementById('quantity');
+      const next = Math.min(20, Math.max(1, (Number(quantityInput.value) || 1) + Number(button.dataset.qtyStep)));
+      quantityInput.value = String(next);
+      updateModalPrice();
+    });
     updateModalPrice();
     elements.productModal.classList.add('open');
   }
@@ -304,11 +389,16 @@
     const toppingEl = document.getElementById('toppingPrice');
     const qtyEl = document.getElementById('modalQty');
     const totalEl = document.getElementById('modalTotal');
+    const mobileQtyEl = document.getElementById('mobileQtyValue');
     const button = document.getElementById('addToCartBtn');
     if (toppingEl) toppingEl.textContent = SB.rupiah(toppingTotal);
     if (qtyEl) qtyEl.textContent = `${validQuantity || '-'} porsi`;
     if (totalEl) totalEl.textContent = SB.rupiah(total);
-    if (button) button.textContent = `Tambah ke Keranjang • ${SB.rupiah(total)}`;
+    if (mobileQtyEl) mobileQtyEl.textContent = String(validQuantity || 1);
+    if (button) {
+      button.textContent = `Tambah ke Keranjang • ${SB.rupiah(total)}`;
+      button.dataset.price = SB.rupiah(total);
+    }
   }
 
   function closeModal() {
@@ -383,7 +473,16 @@
   }
 
   function renderCart() {
-    elements.cartCount.textContent = cart.reduce((sum, item) => sum + Number(item.quantity), 0);
+    const totalQuantity = cart.reduce((sum, item) => sum + Number(item.quantity), 0);
+    elements.cartCount.textContent = totalQuantity;
+    if (elements.mobileCartCount) elements.mobileCartCount.textContent = String(totalQuantity);
+    if (elements.mobileGoCheckout) {
+      const fees = cartFees();
+      elements.mobileGoCheckout.disabled = !cart.length;
+      elements.mobileGoCheckout.textContent = cart.length
+        ? `Buat pesanan • ${SB.rupiah(fees.total)}`
+        : 'Buat pesanan';
+    }
     if (!cart.length) {
       showEmptyMessage(
         elements.cartList,
@@ -580,6 +679,8 @@
       renderCart();
       renderRecentOrders();
       renderDashboard();
+      elements.keranjang?.classList.remove('show-checkout');
+      setMobileView('orders');
 
       elements.checkoutForm.reset();
       populatePaymentMethods();
@@ -710,8 +811,66 @@
   function bindEvents() {
     document.getElementById('cartPill').addEventListener('click', () => scrollToSection('keranjang'));
 
+    elements.navToggle?.addEventListener('click', toggleNav);
+    elements.navBackdrop?.addEventListener('click', closeNav);
+    elements.mainNav?.addEventListener('click', (event) => {
+      const link = event.target.closest('a[href^="#"]');
+      if (link) closeNav();
+    });
+    elements.mobilePin?.addEventListener('click', () => {
+      closeNav();
+      scrollToSection('akun');
+    });
+    document.getElementById('brandHome')?.addEventListener('click', () => {
+      closeNav();
+      if (isMobile()) {
+        setMobileView('home');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+
+    elements.mobileNavButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        closeNav();
+        const view = button.dataset.mobileView;
+        if (view === 'home') {
+          setMobileView('home');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        setMobileView(view);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    document.querySelectorAll('[data-mobile-jump]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const view = button.dataset.mobileJump;
+        setMobileView(view);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    elements.mobileGoCheckout?.addEventListener('click', () => {
+      if (!cart.length) {
+        SB.showToast('Keranjang masih kosong.', true);
+        return;
+      }
+      elements.keranjang?.classList.add('show-checkout');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    elements.mobileBackToCart?.addEventListener('click', () => {
+      elements.keranjang?.classList.remove('show-checkout');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
     document.querySelectorAll('[data-scroll]').forEach((button) => {
       button.addEventListener('click', () => scrollToSection(button.dataset.scroll));
+    });
+
+    document.querySelectorAll('.mobile-featured').forEach((button) => {
+      button.addEventListener('click', () => openProduct(button.dataset.openProduct));
     });
 
     elements.filters.addEventListener('click', (event) => {
@@ -725,6 +884,11 @@
     });
 
     elements.menuGrid.addEventListener('click', (event) => {
+      const favoriteButton = event.target.closest('[data-toggle-favorite]');
+      if (favoriteButton) {
+        toggleFavorite(favoriteButton.dataset.toggleFavorite);
+        return;
+      }
       const button = event.target.closest('[data-open-product]');
       if (!button) return;
       openProduct(button.dataset.openProduct);
@@ -765,11 +929,20 @@
       if (event.target === elements.productModal) closeModal();
     });
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && elements.productModal.classList.contains('open')) closeModal();
+      if (event.key === 'Escape') {
+        if (elements.productModal.classList.contains('open')) closeModal();
+        closeNav();
+      }
+    });
+    window.addEventListener('resize', () => {
+      if (!isMobile()) closeNav();
     });
   }
 
   async function init() {
+    const initialView =
+      { '#keranjang': 'cart', '#lacak': 'orders', '#akun': 'profile' }[window.location.hash] || 'home';
+    setMobileView(initialView);
     bindEvents();
     if (!elements.pickupTime.value) elements.pickupTime.value = SB.nextPickupTime(30);
     renderCart();

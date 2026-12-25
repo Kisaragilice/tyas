@@ -137,6 +137,18 @@ button:disabled {
   font-size: 1.25rem;
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .field {
   display: flex;
   flex-direction: column;
@@ -362,6 +374,157 @@ button:disabled {
   font-weight: 850;
 }
 
+/* Komponen bersama halaman pelanggan & panel admin */
+.menu-tag {
+  font-size: 0.73rem;
+  color: var(--red);
+  font-weight: 1000;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+}
+
+.qty-controls {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  margin-top: 8px;
+  padding: 3px;
+  border: 1px solid var(--line-strong);
+  border-radius: 99px;
+  background: #fffdf8;
+}
+
+.qty-controls button {
+  width: 27px;
+  height: 27px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--red);
+  font-weight: 1000;
+  font-size: 1.05rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+.qty-controls button:hover {
+  background: var(--red-soft);
+}
+
+.qty-controls strong {
+  min-width: 22px;
+  text-align: center;
+  font-size: 0.88rem;
+}
+
+.remove {
+  border: 0;
+  background: transparent;
+  color: var(--red);
+  font-size: 0.78rem;
+  font-weight: 900;
+  padding: 4px 7px;
+  border-radius: 99px;
+  line-height: 1.2;
+}
+
+.remove:hover {
+  background: var(--red-soft);
+}
+
+.qty-controls .remove {
+  margin-left: 2px;
+  font-size: 0.72rem;
+}
+
+.modal-product {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 15px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.modal-product img {
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 14px;
+}
+
+.modal-product p {
+  color: var(--muted);
+  font-size: 0.86rem;
+  margin: 6px 0 0;
+  line-height: 1.45;
+}
+
+.spice-options {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.spice-option {
+  position: relative;
+  cursor: pointer;
+}
+
+.spice-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.spice-option span {
+  display: inline-block;
+  border: 1px solid var(--line-strong);
+  background: #fffdf8;
+  padding: 8px 11px;
+  border-radius: 99px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #5b5048;
+}
+
+.spice-option input:checked + span {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+}
+
+.topping-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+
+.topping-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-size: 0.82rem;
+  background: #fffdf8;
+  cursor: pointer;
+}
+
+.topping-option input {
+  width: auto;
+  accent-color: var(--red);
+}
+
+.topping-option b {
+  font-size: 0.78rem;
+  color: var(--red);
+}
+
 .modal-backdrop {
   display: none;
   position: fixed;
@@ -447,4 +610,41 @@ button:disabled {
 
 .hidden {
   display: none !important;
+}
+
+@media (max-width: 600px) {
+  .modal-backdrop {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .modal,
+  .modal.modal-wide {
+    max-width: none;
+    width: 100%;
+    max-height: 92dvh;
+    padding: 18px;
+    border-radius: 22px 22px 0 0;
+  }
+
+  .modal-product {
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .modal-product img {
+    width: 88px;
+    height: 88px;
+    border-radius: 12px;
+  }
+
+  .topping-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .two-fields {
+    grid-template-columns: 1fr;
+  }
 }
