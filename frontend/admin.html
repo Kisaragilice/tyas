@@ -55,6 +55,9 @@
           <button class="admin-nav-btn" type="button" data-tab="cashier">
             <span>🛒</span> Kasir
           </button>
+          <button class="admin-nav-btn" type="button" data-tab="payment">
+            <span>💳</span> Pembayaran
+          </button>
           <button class="admin-nav-btn" type="button" data-tab="menu">
             <span>🍜</span> Ketersediaan Menu
           </button>
@@ -178,6 +181,51 @@
                 </form>
               </div>
             </div>
+          </div>
+        </section>
+
+        <section id="tab-payment" class="admin-tab hidden">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>Pengaturan Pembayaran</h3>
+                <p class="field-hint">Isi nomor rekening dan unggah gambar barcode QRIS. Metode yang belum lengkap otomatis tidak tersedia di checkout pelanggan maupun kasir.</p>
+              </div>
+              <button class="btn btn-ghost btn-small" id="refreshPaymentSettings" type="button">Muat ulang</button>
+            </div>
+            <div class="notice" id="paymentNotice"></div>
+            <form id="paymentForm" novalidate>
+              <h4 class="payment-form-title">Transfer Bank</h4>
+              <div class="two-fields">
+                <div class="field">
+                  <label for="paymentBankAccount">Nomor rekening</label>
+                  <input id="paymentBankAccount" maxlength="50" inputmode="numeric" autocomplete="off" placeholder="Contoh: 1234567890">
+                  <p class="field-hint">Hanya angka, spasi, titik, atau tanda hubung (4–30 digit).</p>
+                </div>
+                <div class="field">
+                  <label for="paymentBankName">Nama bank (opsional)</label>
+                  <input id="paymentBankName" maxlength="80" autocomplete="off" placeholder="Contoh: BCA">
+                </div>
+              </div>
+              <div class="field">
+                <label for="paymentBankAccountName">Atas nama rekening (opsional)</label>
+                <input id="paymentBankAccountName" maxlength="100" autocomplete="off" placeholder="Contoh: Seblak Bohay">
+              </div>
+
+              <h4 class="payment-form-title">QRIS</h4>
+              <div class="field">
+                <label for="paymentQrisFile">Foto / barcode QRIS</label>
+                <input id="paymentQrisFile" type="file" accept="image/png,image/jpeg,image/webp">
+                <p class="field-hint">Format PNG, JPG, atau WEBP. Ukuran maksimal 2 MB.</p>
+              </div>
+              <div class="qris-preview" id="paymentQrisPreview"></div>
+              <div class="payment-availability" id="paymentAvailability"></div>
+
+              <div class="detail-actions payment-actions">
+                <button class="btn btn-red" id="paymentSave" type="submit">Simpan Pengaturan</button>
+                <button class="btn btn-ghost" id="paymentRemoveQris" type="button">Hapus Gambar QRIS</button>
+              </div>
+            </form>
           </div>
         </section>
 

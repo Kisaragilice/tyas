@@ -193,6 +193,46 @@ button:disabled {
   margin: 0;
 }
 
+.payment-info {
+  margin-top: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fffaf2;
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+.payment-info[hidden] {
+  display: none;
+}
+
+.payment-info h5 {
+  margin: 0 0 6px;
+  font-size: 0.86rem;
+  font-weight: 900;
+}
+
+.payment-info p {
+  margin: 2px 0;
+  color: var(--muted);
+}
+
+.payment-info strong {
+  color: var(--ink);
+}
+
+.payment-info img {
+  display: block;
+  width: min(220px, 100%);
+  height: auto;
+  margin: 8px auto 2px;
+  padding: 6px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+
 .two-fields {
   display: grid;
   grid-template-columns: 1fr 1fr;

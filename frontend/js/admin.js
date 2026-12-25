@@ -2,11 +2,9 @@
   const TOKEN_KEY = 'bohay_admin_token';
   const CASHIER_CART_KEY = 'bohay_cashier_cart_v1';
   const CASH_METHOD = 'Bayar di kasir (tunai)';
-  const PAYMENT_METHODS = [
-    'Bayar di kasir (tunai)',
-    'QRIS (simulasi)',
-    'Transfer bank (simulasi)',
-  ];
+  const QRIS_METHOD = 'QRIS';
+  const BANK_METHOD = 'Transfer bank';
+  const MAX_QRIS_BYTES = 2 * 1024 * 1024;
   const STATUS_ORDER = ['received', 'cooking', 'ready', 'completed', 'cancelled'];
 
   let token = localStorage.getItem(TOKEN_KEY) || '';
@@ -20,6 +18,14 @@
   let cashierSubmitting = false;
   let currentCashierProduct = null;
   let orderSearchTimer = null;
+  let paymentMethods = [CASH_METHOD];
+  let paymentSettings = {
+    bank_name: '',
+    bank_account_number: '',
+    bank_account_name: '',
+    qris_image: null,
+  };
+  let pendingQrisImage;
 
   const elements = {
     loginView: document.getElementById('loginView'),
@@ -60,6 +66,17 @@
     cashierNotice: document.getElementById('cashierNotice'),
     adminMenuList: document.getElementById('adminMenuList'),
     refreshMenu: document.getElementById('refreshMenu'),
+    paymentForm: document.getElementById('paymentForm'),
+    paymentBankAccount: document.getElementById('paymentBankAccount'),
+    paymentBankName: document.getElementById('paymentBankName'),
+    paymentBankAccountName: document.getElementById('paymentBankAccountName'),
+    paymentQrisFile: document.getElementById('paymentQrisFile'),
+    paymentQrisPreview: document.getElementById('paymentQrisPreview'),
+    paymentAvailability: document.getElementById('paymentAvailability'),
+    paymentNotice: document.getElementById('paymentNotice'),
+    paymentSave: document.getElementById('paymentSave'),
+    paymentRemoveQris: document.getElementById('paymentRemoveQris'),
+    refreshPaymentSettings: document.getElementById('refreshPaymentSettings'),
     adminModal: document.getElementById('adminModal'),
     adminModalTitle: document.getElementById('adminModalTitle'),
     adminModalBody: document.getElementById('adminModalBody'),
@@ -154,6 +171,7 @@
       dashboard: 'Dashboard',
       orders: 'Kelola Pesanan',
       cashier: 'Kasir',
+      payment: 'Pembayaran',
       menu: 'Ketersediaan Menu',
     };
     elements.pageTitle.textContent = titles[tab] || 'Admin';
@@ -167,6 +185,7 @@
     if (tab === 'dashboard') loadDashboard();
     if (tab === 'orders') loadOrders();
     if (tab === 'cashier') loadCashierData();
+    if (tab === 'payment') loadPaymentSettings();
     if (tab === 'menu') loadAdminMenu();
   }
 
@@ -655,17 +674,31 @@
 
   async function loadCashierData() {
     try {
-      const data = await api('/menu');
+      const [data, paymentData] = await Promise.all([
+        api('/menu'),
+        api('/payment-settings'),
+      ]);
       cashierMenu = data.menu || [];
       cashierToppings = (data.toppings || []).filter((topping) => topping.available);
-      elements.cashierPaymentMethod.innerHTML = PAYMENT_METHODS.map(
-        (method) => `<option value="${SB.escapeHTML(method)}">${SB.escapeHTML(method)}</option>`
-      ).join('');
+      paymentMethods = paymentData.payment_methods?.length
+        ? paymentData.payment_methods
+        : [CASH_METHOD];
+      const previousMethod = elements.cashierPaymentMethod.value;
+      elements.cashierPaymentMethod.innerHTML = paymentMethods
+        .map(
+          (method) =>
+            `<option value="${SB.escapeHTML(method)}">${SB.escapeHTML(method)}</option>`
+        )
+        .join('');
+      if (paymentMethods.includes(previousMethod)) {
+        elements.cashierPaymentMethod.value = previousMethod;
+      }
       if (!elements.cashierPickupTime.value) {
         elements.cashierPickupTime.value = SB.nextPickupTime(15);
       }
       renderCashierMenu();
       renderCashierCart();
+      updateCashierChange();
     } catch (error) {
       if (error.status !== 401) SB.showToast(error.message, true);
     }
@@ -888,7 +921,9 @@
       persistCashierCart();
       renderCashierCart();
       elements.cashierForm.reset();
-      elements.cashierPaymentMethod.value = PAYMENT_METHODS[0];
+      elements.cashierPaymentMethod.value = paymentMethods.includes(CASH_METHOD)
+        ? CASH_METHOD
+        : paymentMethods[0] || CASH_METHOD;
       elements.cashierPickupTime.value = SB.nextPickupTime(15);
       elements.cashierCashReceived.value = '';
       updateCashierChange();
@@ -969,6 +1004,139 @@
     }
   }
 
+  /* ================= Pengaturan pembayaran ================= */
+
+  function showPaymentNotice(message, isError = false) {
+    elements.paymentNotice.textContent = message || '';
+    elements.paymentNotice.classList.toggle('error', Boolean(isError));
+    elements.paymentNotice.classList.toggle('show', Boolean(message));
+  }
+
+  function renderPaymentPreview() {
+    const image = pendingQrisImage !== undefined ? pendingQrisImage : paymentSettings.qris_image;
+    if (!image) {
+      const message =
+        pendingQrisImage === null && paymentSettings.qris_image
+          ? 'Gambar QRIS akan dihapus setelah pengaturan disimpan.'
+          : 'Belum ada gambar QRIS yang diunggah.';
+      elements.paymentQrisPreview.innerHTML = `<div class="empty">${message}</div>`;
+      return;
+    }
+    const isNew = pendingQrisImage !== undefined && pendingQrisImage !== null;
+    elements.paymentQrisPreview.innerHTML = `<div class="qris-preview-meta">
+      <img src="${SB.escapeHTML(image)}" alt="Pratinjau gambar QRIS">
+      <small>${isNew ? 'Pratinjau gambar baru (belum disimpan)' : 'Gambar QRIS tersimpan'}</small>
+    </div>`;
+  }
+
+  function renderPaymentAvailability() {
+    const bankAccount = elements.paymentBankAccount.value.trim();
+    const qrisReady =
+      pendingQrisImage !== undefined
+        ? Boolean(pendingQrisImage)
+        : Boolean(paymentSettings.qris_image);
+    const items = [
+      { label: 'Bayar di kasir (tunai)', ready: true },
+      { label: 'QRIS', ready: qrisReady },
+      { label: 'Transfer bank', ready: Boolean(bankAccount) },
+    ];
+    elements.paymentAvailability.innerHTML = items
+      .map(
+        (item) => `<span class="availability-pill ${item.ready ? 'is-ready' : ''}">
+          ${item.ready ? '✓' : '✕'} ${item.label}: ${item.ready ? 'Tersedia' : 'Belum tersedia'}
+        </span>`
+      )
+      .join('');
+  }
+
+  function applyPaymentSettings(data) {
+    paymentSettings = data.settings || paymentSettings;
+    paymentMethods = data.payment_methods?.length
+      ? data.payment_methods
+      : [CASH_METHOD];
+    elements.paymentBankAccount.value = paymentSettings.bank_account_number || '';
+    elements.paymentBankName.value = paymentSettings.bank_name || '';
+    elements.paymentBankAccountName.value = paymentSettings.bank_account_name || '';
+    pendingQrisImage = undefined;
+    renderPaymentPreview();
+    renderPaymentAvailability();
+  }
+
+  async function loadPaymentSettings() {
+    try {
+      const data = await api('/payment-settings');
+      applyPaymentSettings(data);
+      elements.paymentQrisFile.value = '';
+      showPaymentNotice('');
+    } catch (error) {
+      if (error.status !== 401) SB.showToast(error.message, true);
+    }
+  }
+
+  function handleQrisFileChange() {
+    const file = elements.paymentQrisFile.files?.[0];
+    if (!file) return;
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+      SB.showToast('Gambar QRIS harus berformat PNG, JPG, atau WEBP.', true);
+      elements.paymentQrisFile.value = '';
+      return;
+    }
+    if (file.size > MAX_QRIS_BYTES) {
+      SB.showToast('Ukuran gambar QRIS maksimal 2 MB.', true);
+      elements.paymentQrisFile.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      pendingQrisImage = String(reader.result || '');
+      elements.paymentQrisFile.value = '';
+      renderPaymentPreview();
+      renderPaymentAvailability();
+      showPaymentNotice('Gambar QRIS dipilih. Klik Simpan Pengaturan untuk menyimpan.');
+    };
+    reader.onerror = () => {
+      elements.paymentQrisFile.value = '';
+      SB.showToast('Gagal membaca file gambar QRIS.', true);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function handleRemoveQris() {
+    pendingQrisImage = null;
+    elements.paymentQrisFile.value = '';
+    renderPaymentPreview();
+    renderPaymentAvailability();
+    showPaymentNotice('Gambar QRIS akan dihapus setelah pengaturan disimpan.');
+  }
+
+  async function handlePaymentSubmit(event) {
+    event.preventDefault();
+    const payload = {
+      bank_account_number: elements.paymentBankAccount.value.trim(),
+      bank_name: elements.paymentBankName.value.trim(),
+      bank_account_name: elements.paymentBankAccountName.value.trim(),
+    };
+    if (pendingQrisImage !== undefined) payload.qris_image = pendingQrisImage;
+
+    elements.paymentSave.disabled = true;
+    elements.paymentSave.textContent = 'Menyimpan...';
+    try {
+      const data = await api('/payment-settings', { method: 'PUT', body: payload });
+      applyPaymentSettings(data);
+      elements.paymentQrisFile.value = '';
+      showPaymentNotice('Pengaturan pembayaran berhasil disimpan.');
+      SB.showToast('Pengaturan pembayaran berhasil disimpan.');
+    } catch (error) {
+      if (error.status !== 401) {
+        showPaymentNotice(error.message, true);
+        SB.showToast(error.message, true);
+      }
+    } finally {
+      elements.paymentSave.disabled = false;
+      elements.paymentSave.textContent = 'Simpan Pengaturan';
+    }
+  }
+
   function bindEvents() {
     elements.loginForm.addEventListener('submit', handleLogin);
     elements.logoutBtn.addEventListener('click', () => logout());
@@ -982,6 +1150,11 @@
     elements.refreshDashboard.addEventListener('click', loadDashboard);
     elements.refreshOrders.addEventListener('click', loadOrders);
     elements.refreshMenu.addEventListener('click', loadAdminMenu);
+    elements.refreshPaymentSettings.addEventListener('click', loadPaymentSettings);
+    elements.paymentForm.addEventListener('submit', handlePaymentSubmit);
+    elements.paymentQrisFile.addEventListener('change', handleQrisFileChange);
+    elements.paymentRemoveQris.addEventListener('click', handleRemoveQris);
+    elements.paymentBankAccount.addEventListener('input', renderPaymentAvailability);
 
     elements.orderSearch.addEventListener('input', () => {
       clearTimeout(orderSearchTimer);

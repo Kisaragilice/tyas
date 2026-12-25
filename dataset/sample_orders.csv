@@ -1,9 +1,9 @@
 order_number,customer_name,customer_phone,pickup_time,table_number,payment_method,payment_status,status,source,created_hours_ago
 SB-DEMO-001,Budi Santoso,081234567890,12:30,5,Bayar di kasir (tunai),paid,completed,online,28
-SB-DEMO-002,Siti Aminah,082198765432,13:00,12,QRIS (simulasi),paid,completed,online,26
-SB-DEMO-003,Andi Pratama,085712345678,18:15,3,Transfer bank (simulasi),unpaid,ready,online,5
+SB-DEMO-002,Siti Aminah,082198765432,13:00,12,QRIS,paid,completed,online,26
+SB-DEMO-003,Andi Pratama,085712345678,18:15,3,Transfer bank,unpaid,ready,online,5
 SB-DEMO-004,Dewi Lestari,081355566677,18:30,8,Bayar di kasir (tunai),paid,cooking,online,3
 SB-DEMO-005,Rizky Maulana,087788899900,18:45,2,Bayar di kasir (tunai),paid,received,online,1
 SB-DEMO-006,Tamu Kasir,081200001111,17:00,1,Bayar di kasir (tunai),paid,completed,cashier,22
-SB-DEMO-007,Nurul Hidayah,089612345678,19:00,7,QRIS (simulasi),unpaid,received,online,0.5
+SB-DEMO-007,Nurul Hidayah,089612345678,19:00,7,QRIS,unpaid,received,online,0.5
 SB-DEMO-008,Fajar Nugroho,081377788899,19:15,4,Bayar di kasir (tunai),unpaid,cancelled,online,7

@@ -8,7 +8,7 @@ const { HttpError } = require('./errors');
 
 const app = express();
 app.disable('x-powered-by');
-app.use(express.json({ limit: '100kb' }));
+app.use(express.json({ limit: '5mb' }));
 
 app.get('/api/health', async (req, res) => {
   try {

@@ -1,12 +1,13 @@
 const config = require('./config');
 const { HttpError } = require('./errors');
+const {
+  CASH_METHOD,
+  KNOWN_PAYMENT_METHODS,
+  getPaymentSettings,
+  assertPaymentMethodAvailable,
+} = require('./paymentSettings');
 
-const PAYMENT_METHODS = [
-  'Bayar di kasir (tunai)',
-  'QRIS (simulasi)',
-  'Transfer bank (simulasi)',
-];
-const CASH_METHOD = PAYMENT_METHODS[0];
+const PAYMENT_METHODS = KNOWN_PAYMENT_METHODS;
 const ORDER_STATUSES = ['received', 'cooking', 'ready', 'completed', 'cancelled'];
 const PAYMENT_STATUSES = ['unpaid', 'paid'];
 
@@ -229,6 +230,8 @@ async function getOrderByNumber(db, orderNumber) {
 
 async function createOrder(db, payload, options = {}) {
   const normalized = validateOrderPayload(payload);
+  const paymentSettings = await getPaymentSettings(db);
+  assertPaymentMethodAvailable(paymentSettings, normalized.paymentMethod);
   const source = options.source === 'cashier' ? 'cashier' : 'online';
   const paymentStatus = PAYMENT_STATUSES.includes(options.paymentStatus)
     ? options.paymentStatus

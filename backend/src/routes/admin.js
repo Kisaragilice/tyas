@@ -10,6 +10,13 @@ const {
   getOrderById,
   createOrder,
 } = require('../orderService');
+const {
+  getPaymentSettings,
+  availablePaymentMethods,
+  publicPaymentInfo,
+  paymentAvailability,
+  updatePaymentSettings,
+} = require('../paymentSettings');
 
 const router = express.Router();
 
@@ -53,6 +60,36 @@ router.get('/me', async (req, res, next) => {
       throw new HttpError(401, 'Akun admin sudah tidak tersedia.');
     }
     res.json({ admin: result.rows[0] });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.get('/payment-settings', async (req, res, next) => {
+  try {
+    const settings = await getPaymentSettings({ query });
+    res.json({
+      settings,
+      availability: paymentAvailability(settings),
+      payment_methods: availablePaymentMethods(settings),
+      payment_info: publicPaymentInfo(settings),
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.put('/payment-settings', async (req, res, next) => {
+  try {
+    const settings = await withTransaction((client) =>
+      updatePaymentSettings(client, req.body)
+    );
+    res.json({
+      settings,
+      availability: paymentAvailability(settings),
+      payment_methods: availablePaymentMethods(settings),
+      payment_info: publicPaymentInfo(settings),
+    });
   } catch (error) {
     next(error);
   }

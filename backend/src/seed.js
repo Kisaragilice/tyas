@@ -3,8 +3,23 @@ const bcrypt = require('bcryptjs');
 const config = require('./config');
 const { query, withTransaction } = require('./db');
 const { readCsvFile, toBool } = require('./utils/csv');
+const { ensurePaymentSettings } = require('./paymentSettings');
 
 const CASH_METHOD = 'Bayar di kasir (tunai)';
+
+async function migrateExistingData() {
+  await ensurePaymentSettings({ query });
+  await query(
+    `UPDATE orders
+        SET payment_method = 'QRIS'
+      WHERE payment_method = 'QRIS (simulasi)'`
+  );
+  await query(
+    `UPDATE orders
+        SET payment_method = 'Transfer bank'
+      WHERE payment_method = 'Transfer bank (simulasi)'`
+  );
+}
 
 async function seedAdminsFromEnv() {
   if (!config.adminUsername || !config.adminPassword) return;
@@ -224,6 +239,7 @@ async function seedSampleOrders({ menuRows, toppingRows }) {
 }
 
 async function seedDatabase() {
+  await migrateExistingData();
   const master = await seedMasterData();
   await seedSampleOrders(master);
   await seedAdminsFromEnv();

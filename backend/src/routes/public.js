@@ -5,13 +5,18 @@ const {
   getOrderByNumber,
   sanitizePublicOrder,
 } = require('../orderService');
+const {
+  getPaymentSettings,
+  availablePaymentMethods,
+  publicPaymentInfo,
+} = require('../paymentSettings');
 const { HttpError } = require('../errors');
 
 const router = express.Router();
 
 router.get('/menu', async (req, res, next) => {
   try {
-    const [menuResult, toppingResult] = await Promise.all([
+    const [menuResult, toppingResult, settings] = await Promise.all([
       query(
         `SELECT id, code, name, category, price, image, description, available, sort_order
            FROM menu_items
@@ -24,17 +29,15 @@ router.get('/menu', async (req, res, next) => {
           WHERE available = TRUE
           ORDER BY sort_order ASC, name ASC`
       ),
+      getPaymentSettings({ query }),
     ]);
 
     res.json({
       menu: menuResult.rows,
       toppings: toppingResult.rows,
       fees: { packaging: 1000, serviceRate: 0.02 },
-      payment_methods: [
-        'Bayar di kasir (tunai)',
-        'QRIS (simulasi)',
-        'Transfer bank (simulasi)',
-      ],
+      payment_methods: availablePaymentMethods(settings),
+      payment_info: publicPaymentInfo(settings),
     });
   } catch (error) {
     next(error);

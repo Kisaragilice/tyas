@@ -21,3 +21,9 @@ no,skenario,hasil_diharapkan,status_setelah_rebuild,catatan
 20,Admin memperbarui status pesanan,Status berubah sesuai proses,Sesuai,Panel admin PATCH /api/admin/orders/:id/status
 21,Admin menandai pesanan lunas,Status pembayaran berubah,Sesuai,Panel admin PATCH /api/admin/orders/:id/payment
 22,Kasir membuat pesanan tunai di meja,Kembalian dihitung otomatis,Sesuai,Panel kasir menyimpan cash_received dan change_amount
+23,Admin mengisi nomor rekening lalu menyimpan,Metode Transfer bank tersedia di checkout pelanggan,Pengaturan disimpan lewat PUT /api/admin/payment-settings
+24,Admin mengunggah gambar QRIS lalu menyimpan,Metode QRIS tersedia dan gambar tampil di checkout,Pengaturan disimpan lewat PUT /api/admin/payment-settings
+25,Nomor rekening dikosongkan,Metode Transfer bank hilang dari pilihan pembayaran,Validasi server menolak pesanan dengan metode yang belum tersedia
+26,Gambar QRIS dihapus,Metode QRIS hilang dari pilihan pembayaran,Validasi server menolak pesanan dengan metode yang belum tersedia
+27,Checkout memilih Transfer bank atau QRIS,Petunjuk rekening atau barcode QRIS tampil sebelum pesanan dibuat,Data payment_info berasal dari pengaturan admin
+28,Hamburger menu mobile diketuk lalu pilih Keranjang/Lacak/Dashboard,Halaman mobile berpindah sesuai menu,Hamburger menutup menu dan mengganti tampilan mobile

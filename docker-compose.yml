@@ -55,7 +55,7 @@ services:
     build: ./frontend
     container_name: seblak-bohay-frontend
     ports:
-      - "${APP_PORT:-8080}:80"
+      - "${APP_PORT:-9137}:80"
     depends_on:
       backend:
         condition: service_healthy

@@ -13,6 +13,12 @@
   const ordersCache = new Map();
   let activeCategory = 'Semua';
   let paymentMethods = [];
+  let paymentDetails = {
+    bank_name: '',
+    bank_account_number: '',
+    bank_account_name: '',
+    qris_image: null,
+  };
   let currentProduct = null;
   let checkoutSubmitting = false;
 
@@ -30,6 +36,7 @@
     pickupTime: document.getElementById('pickupTime'),
     tableNumber: document.getElementById('tableNumber'),
     paymentMethod: document.getElementById('paymentMethod'),
+    paymentInfo: document.getElementById('paymentInfo'),
     trackForm: document.getElementById('trackForm'),
     trackNumber: document.getElementById('trackNumber'),
     trackResult: document.getElementById('trackResult'),
@@ -72,6 +79,19 @@
       button.classList.toggle('active', button.dataset.mobileView === view);
     });
     if (elements.keranjang) elements.keranjang.classList.remove('show-checkout');
+    const viewHash = {
+      home: '',
+      cart: '#keranjang',
+      orders: '#lacak',
+      profile: '#akun',
+    }[view];
+    if (viewHash) {
+      if (window.location.hash !== viewHash) {
+        history.replaceState(null, '', viewHash);
+      }
+    } else if (window.location.hash) {
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
   }
 
   function closeNav() {
@@ -124,7 +144,8 @@
     const target = document.getElementById(id);
     if (!target) return;
     if (isMobile()) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const top = target.getBoundingClientRect().top + window.scrollY - 68;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
     } else {
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -175,16 +196,50 @@
     persistFavorites();
   }
 
-  function populatePaymentMethods(methods) {
-    if (methods && methods.length) paymentMethods = methods;
-    const list = paymentMethods.length
-      ? paymentMethods
-      : ['Bayar di kasir (tunai)', 'QRIS (simulasi)', 'Transfer bank (simulasi)'];
+  function updatePaymentInfo() {
+    if (!elements.paymentInfo) return;
+    const method = elements.paymentMethod.value;
+    let html = '';
+    if (method === 'Transfer bank' && paymentDetails.bank_account_number) {
+      const bankLine = paymentDetails.bank_name
+        ? `<p>Bank: <strong>${SB.escapeHTML(paymentDetails.bank_name)}</strong></p>`
+        : '';
+      const ownerLine = paymentDetails.bank_account_name
+        ? `<p>Atas nama: <strong>${SB.escapeHTML(paymentDetails.bank_account_name)}</strong></p>`
+        : '';
+      html = `<h5>Transfer Bank</h5>
+        ${bankLine}
+        <p>Nomor rekening: <strong>${SB.escapeHTML(paymentDetails.bank_account_number)}</strong></p>
+        ${ownerLine}
+        <p>Lakukan transfer sesuai total pesanan, lalu tunjukkan bukti transfer kepada kasir/admin.</p>`;
+    } else if (method === 'QRIS' && paymentDetails.qris_image) {
+      html = `<h5>Scan QRIS</h5>
+        <img src="${SB.escapeHTML(paymentDetails.qris_image)}" alt="Gambar barcode QRIS Seblak Bohay">
+        <p>Scan barcode QRIS di atas sesuai total pesanan, lalu tunjukkan bukti pembayaran kepada kasir/admin.</p>`;
+    } else if (method === 'Bayar di kasir (tunai)') {
+      html = `<p>Pembayaran dilakukan langsung di kasir saat mengambil pesanan.</p>`;
+    }
+    elements.paymentInfo.innerHTML = html;
+    elements.paymentInfo.hidden = !html;
+  }
+
+  function populatePaymentMethods(methods, details) {
+    if (Array.isArray(methods) && methods.length) paymentMethods = methods;
+    if (details && typeof details === 'object') {
+      paymentDetails = {
+        bank_name: details.bank_name || '',
+        bank_account_number: details.bank_account_number || '',
+        bank_account_name: details.bank_account_name || '',
+        qris_image: details.qris_image || null,
+      };
+    }
+    const list = paymentMethods.length ? paymentMethods : ['Bayar di kasir (tunai)'];
     const previous = elements.paymentMethod.value;
     elements.paymentMethod.innerHTML = list
       .map((method) => `<option value="${SB.escapeHTML(method)}">${SB.escapeHTML(method)}</option>`)
       .join('');
     if (list.includes(previous)) elements.paymentMethod.value = previous;
+    updatePaymentInfo();
   }
 
   async function loadMenu() {
@@ -192,7 +247,7 @@
       const data = await SB.request('/menu');
       menu = data.menu || [];
       toppings = data.toppings || [];
-      populatePaymentMethods(data.payment_methods);
+      populatePaymentMethods(data.payment_methods, data.payment_info);
       hydrateState();
       renderMenu();
       renderCart();
@@ -815,7 +870,16 @@
     elements.navBackdrop?.addEventListener('click', closeNav);
     elements.mainNav?.addEventListener('click', (event) => {
       const link = event.target.closest('a[href^="#"]');
-      if (link) closeNav();
+      if (!link) return;
+      event.preventDefault();
+      const hash = link.getAttribute('href') || '';
+      const id = hash.slice(1);
+      closeNav();
+      if (!id) return;
+      scrollToSection(id);
+      if (window.location.hash !== hash) {
+        history.replaceState(null, '', hash);
+      }
     });
     elements.mobilePin?.addEventListener('click', () => {
       closeNav();
@@ -910,6 +974,7 @@
     });
 
     elements.checkoutForm.addEventListener('submit', submitCheckout);
+    elements.paymentMethod.addEventListener('change', updatePaymentInfo);
     elements.trackForm.addEventListener('submit', trackOrder);
 
     elements.recentOrders.addEventListener('click', (event) => {

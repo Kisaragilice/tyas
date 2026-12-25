@@ -924,3 +924,94 @@
     display: none;
   }
 }
+
+/* Pengaturan pembayaran */
+.payment-form-title {
+  margin: 20px 0 12px;
+  font-size: 1rem;
+}
+
+.payment-form-title:first-of-type {
+  margin-top: 4px;
+}
+
+.payment-actions {
+  margin-top: 16px;
+}
+
+.qris-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 150px;
+  margin: 4px 0 16px;
+  padding: 14px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 14px;
+  background: #fffaf2;
+}
+
+.qris-preview img {
+  display: block;
+  width: min(230px, 100%);
+  height: auto;
+  max-height: 300px;
+  object-fit: contain;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.qris-preview .empty {
+  width: 100%;
+  border: 0;
+  background: transparent;
+}
+
+.qris-preview-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.qris-preview-meta small {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.payment-availability {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.availability-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 99px;
+  font-size: 0.78rem;
+  font-weight: 850;
+  background: var(--red-soft);
+  color: #9b1111;
+}
+
+.availability-pill.is-ready {
+  background: var(--green-soft);
+  color: #165a25;
+}
+
+@media (max-width: 560px) {
+  .payment-actions {
+    flex-direction: column;
+  }
+
+  .payment-actions .btn {
+    width: 100%;
+  }
+}

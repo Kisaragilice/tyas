@@ -11,6 +11,17 @@ CREATE TABLE IF NOT EXISTS admins (
   updated_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS payment_settings (
+  id                  SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+  bank_name           VARCHAR(80) NOT NULL DEFAULT '',
+  bank_account_number VARCHAR(50) NOT NULL DEFAULT '',
+  bank_account_name   VARCHAR(100) NOT NULL DEFAULT '',
+  qris_image          TEXT,
+  updated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+INSERT INTO payment_settings (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
+
 CREATE TABLE IF NOT EXISTS menu_items (
   id          VARCHAR(40) PRIMARY KEY,
   code        VARCHAR(20) NOT NULL UNIQUE,

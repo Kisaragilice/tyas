@@ -7,8 +7,9 @@ Rebuild dari website pemesanan Seblak Bohay yang sebelumnya berupa **satu file `
 - **Database** — PostgreSQL.
 - **Docker Compose** — cukup satu perintah untuk menjalankan/menghentikan semuanya.
 - **Dataset** — folder `dataset/` berisi data menu, topping, contoh pesanan, dan skenario pengujian.
+- **Pembayaran** — admin dapat mengatur nomor rekening dan mengunggah gambar QRIS; metode yang belum diatur otomatis tidak tersedia.
 
-Tampilan pelanggan memakai dua varian: **desktop** mengikuti UI/UX versi jurnal (merah–kuning, beranda, katalog, keranjang, checkout, pelacakan, dashboard pengguna), sedangkan **mobile** dirombak mengikuti `design.jpeg` (header hamburger, kartu menu andalan, katalog 2 kolom, halaman detail produk, keranjang/checkout terpisah, navigasi bawah). Bagian yang kurang rapi pada UI/UX lama ikut diperbaiki (fokus input, pilihan level pedas berupa tombol, progress status pesanan, tabel admin responsif, dsb.).
+Tampilan pelanggan memakai dua varian: **desktop** mengikuti UI/UX versi jurnal (merah–kuning, beranda, katalog, keranjang, checkout, pelacakan, dashboard pengguna), sedangkan **mobile** dirombak mengikuti `design.jpeg` (header hamburger yang berfungsi untuk berpindah tampilan, kartu menu andalan, katalog 2 kolom, halaman detail produk, keranjang/checkout terpisah, navigasi bawah). Bagian yang kurang rapi pada UI/UX lama ikut diperbaiki (fokus input, pilihan level pedas berupa tombol, progress status pesanan, tabel admin responsif, dsb.).
 
 ---
 
@@ -22,7 +23,7 @@ Tampilan pelanggan memakai dua varian: **desktop** mengikuti UI/UX versi jurnal 
 | Pelanggan | Tanpa akun | Tanpa akun — langsung pesan |
 | Alamat pengiriman | Input alamat | **Jam pengambilan pesanan + nomor meja** |
 | Status pesanan | Tidak bisa diubah | Admin dapat mengubah status & status pembayaran |
-| Pengelolaan | Tidak ada | **Panel admin**: dashboard, kelola pesanan, kasir, ketersediaan menu |
+| Pengelolaan | Tidak ada | **Panel admin**: dashboard, kelola pesanan, kasir, pembayaran (rekening & QRIS), ketersediaan menu |
 | Kasir | Tidak ada | Buat pesanan langsung dari kasir, hitung kembalian, cetak struk |
 | Validasi nomor telepon | Huruf dibuang otomatis lalu lolos | Huruf ditolak (klien & server) |
 | Manipulasi harga | Harga dari `localStorage` dipercaya | Harga selalu dihitung ulang dari database |
@@ -40,7 +41,7 @@ Tiga temuan yang gagal pada pengujian jurnal (nomor telepon berhuruf, harga `loc
                             |
                             v
                  +-----------------------+
-                 |  frontend (nginx)     |  port host: 8080
+                 |  frontend (nginx)     |  port host: 9137
                  |  HTML + CSS + JS      |
                  +-----------+-----------+
                              | /api/* (reverse proxy)
@@ -62,6 +63,7 @@ Tiga temuan yang gagal pada pengujian jurnal (nomor telepon berhuruf, harga `loc
 
 - `frontend` di-serve oleh **nginx**, yang juga meneruskan request `/api/...` ke container `backend`.
 - `backend` saat start membaca `dataset/menu.csv` dan `dataset/toppings.csv` lalu melakukan *upsert* ke PostgreSQL. Jika tabel `orders` kosong dan `SEED_DEMO_DATA=true`, 8 pesanan sintetis dari `dataset/sample_*` ikut dimasukkan.
+- Backend juga memastikan tabel `payment_settings` tersedia (migrasi otomatis untuk volume lama) dan menormalkan label metode pembayaran lama `QRIS (simulasi)` / `Transfer bank (simulasi)` menjadi `QRIS` / `Transfer bank`.
 - Data **tidak hilang** saat `docker compose down` karena tersimpan di volume Docker `db_data`. Gunakan `docker compose down -v` hanya jika ingin menghapus database dan memulai dari awal.
 - File gambar menu ada di `frontend/images/` dan disajikan dengan path `/images/...`.
 
@@ -78,7 +80,7 @@ Tiga temuan yang gagal pada pengujian jurnal (nomor telepon berhuruf, harga `loc
 ├── design.jpeg                 # referensi desain tampilan mobile
 │
 ├── database/
-│   └── init.sql                # skema tabel: admins, menu_items, toppings, orders, order_items, order_item_toppings
+│   └── init.sql                # skema tabel: admins, payment_settings, menu_items, toppings, orders, order_items, order_item_toppings
 │
 ├── dataset/                    # DATASET (lihat bagian 6)
 │   ├── menu.csv
@@ -99,8 +101,9 @@ Tiga temuan yang gagal pada pengujian jurnal (nomor telepon berhuruf, harga `loc
 │       ├── db.js               # koneksi pg + transaction
 │       ├── auth.js             # JWT + middleware admin
 │       ├── errors.js
-│       ├── seed.js             # import dataset + admin dari env
+│       ├── seed.js             # import dataset + migrasi + admin dari env
 │       ├── orderService.js     # validasi, hitung harga, buat pesanan
+│       ├── paymentSettings.js  # pengaturan rekening & gambar QRIS
 │       ├── utils/csv.js
 │       └── routes/
 │           ├── public.js       # endpoint pelanggan
@@ -137,10 +140,10 @@ Tiga temuan yang gagal pada pengujian jurnal (nomor telepon berhuruf, harga `loc
 docker compose up -d --build
 ```
 
-Tunggu beberapa detik sampai ketiga container sehat, lalu buka:
+Tunggu beberapa detik sampai ketiga container sehat. Port default proyek ini adalah **9137** (dipilih di rentang 9000–9999 agar jarang bentrok dengan aplikasi lain), lalu buka:
 
-- **Website pelanggan:** <http://localhost:8080>
-- **Panel admin:** <http://localhost:8080/admin.html> (atau <http://localhost:8080/admin>)
+- **Website pelanggan:** <http://localhost:9137>
+- **Panel admin:** <http://localhost:9137/admin.html> (atau <http://localhost:9137/admin>)
 
 Cek status container:
 
@@ -180,7 +183,7 @@ Isi `.env` yang tersedia:
 
 | Variabel | Default | Keterangan |
 | --- | --- | --- |
-| `APP_PORT` | `8080` | Port website di host, contoh ubah ke `80` atau `3000` |
+| `APP_PORT` | `9137` | Port website di host (rentang 9000–9999, default 9137 yang jarang dipakai; ubah bila bentrok) |
 | `DB_NAME` | `seblak_bohay` | Nama database |
 | `DB_USER` | `seblak` | User PostgreSQL |
 | `DB_PASSWORD` | `seblak_secret` | Password PostgreSQL |
@@ -263,7 +266,7 @@ Backend akan membuat/memperbarui admin tersebut saat start. Cara CLI tetap disar
 
 ### Setelah akun dibuat
 
-1. Buka <http://localhost:8080/admin.html>.
+1. Buka <http://localhost:9137/admin.html>.
 2. Masukkan username dan password yang baru dibuat.
 3. Anda akan masuk ke dashboard admin. Token login berlaku 12 jam; klik **Logout** untuk keluar.
 
@@ -277,7 +280,7 @@ Dataset adalah **kumpulan data terstruktur (CSV)** yang menjadi sumber data apli
 
 1. **Data master** — `menu.csv` dan `toppings.csv` dibaca backend saat start, lalu disimpan ke tabel `menu_items` dan `toppings`. Jadi harga/menu resmi berasal dari dataset dan dihitung ulang di server (pelanggan tidak bisa memanipulasi harga).
 2. **Data contoh transaksi (sintetis)** — `sample_orders.csv` dan `sample_order_items.csv` di-seed menjadi 8 pesanan contoh (berbagai status, metode bayar, online/kasir) agar dashboard admin, filter pesanan, dan laporan penjualan langsung terlihat. Data ini fiktif dan bukan data pelanggan nyata; seeding hanya terjadi jika tabel `orders` masih kosong.
-3. **Data skenario pengujian** — `test_scenarios.csv` berisi 22 skenario Black Box yang memperbaiki 3 temuan jurnal dan menambah skenario jam pengambilan, nomor meja, pembayaran, serta kasir.
+3. **Data skenario pengujian** — `test_scenarios.csv` berisi 28 skenario Black Box yang memperbaiki 3 temuan jurnal dan menambah skenario jam pengambilan, nomor meja, pembayaran, serta kasir.
 
 ### Daftar file dataset
 
@@ -287,7 +290,7 @@ Dataset adalah **kumpulan data terstruktur (CSV)** yang menjadi sumber data apli
 | `dataset/toppings.csv` | 6 topping: `id, name, price, available, sort_order` | Ya, di-seed ke `toppings` |
 | `dataset/sample_orders.csv` | 8 header pesanan contoh | Ya, hanya jika `orders` kosong dan `SEED_DEMO_DATA=true` |
 | `dataset/sample_order_items.csv` | Rincian item untuk pesanan contoh | Ya, bersama `sample_orders.csv` |
-| `dataset/test_scenarios.csv` | 22 skenario pengujian Black Box | Dokumentasi pengujian |
+| `dataset/test_scenarios.csv` | 28 skenario pengujian Black Box | Dokumentasi pengujian |
 
 Penjelasan kolom lebih rinci ada di `dataset/README.md`.
 
@@ -311,7 +314,7 @@ Jika tidak ingin 8 pesanan sintetis muncul, set `SEED_DEMO_DATA=false` di `.env`
 
 ## 7. Fitur pelanggan
 
-Akses: <http://localhost:8080>
+Akses: <http://localhost:9137>
 
 - Katalog 7 menu dari database + filter **Semua Menu / Minuman / Seblak**.
 - Detail produk:
@@ -334,7 +337,8 @@ Akses: <http://localhost:8080>
   - Nomor WhatsApp 9–15 digit; hanya angka, spasi, tanda hubung, awalan `+`. Huruf ditolak.
   - **Jam pengambilan** (format `HH:MM`).
   - **Nomor meja** 1–99.
-  - Metode pembayaran: `Bayar di kasir (tunai)`, `QRIS (simulasi)`, `Transfer bank (simulasi)`.
+  - Metode pembayaran mengikuti pengaturan admin: **Bayar di kasir (tunai)** selalu tersedia; **QRIS** hanya muncul jika admin sudah mengunggah gambar QRIS; **Transfer bank** hanya muncul jika admin sudah mengisi nomor rekening. Jika keduanya belum diatur, hanya bayar di kasir yang tersedia.
+  - Saat memilih **Transfer bank**, checkout menampilkan nomor rekening (beserta nama bank & atas nama bila diisi). Saat memilih **QRIS**, checkout menampilkan gambar barcode QRIS yang diunggah admin. Pembayaran dikonfirmasi manual oleh kasir/admin.
 - Setelah checkout:
   - Nomor pesanan format `SB-YYYYMMDD-XXXX` dibuat server (unik).
   - Keranjang dikosongkan, ringkasan pesanan langsung tampil.
@@ -351,7 +355,7 @@ Akses: <http://localhost:8080>
 
 ## 8. Fitur panel admin
 
-Akses: <http://localhost:8080/admin.html> — hanya untuk akun admin yang login.
+Akses: <http://localhost:9137/admin.html> — hanya untuk akun admin yang login.
 
 ### Dashboard
 - Total pesanan, jumlah pesanan hari ini, pesanan aktif (diterima/dimasak/siap).
@@ -374,7 +378,19 @@ Akses: <http://localhost:8080/admin.html> — hanya untuk akun admin yang login.
 - Isi data pelanggan: nama, WhatsApp, jam pengambilan, nomor meja, metode bayar.
 - Jika memilih **Bayar di kasir (tunai)**, masukkan uang diterima dan **kembalian dihitung otomatis**.
 - Pesanan kasir langsung tersimpan sebagai `source = cashier`, `payment_status = paid`, lalu muncul ringkasan + tombol cetak struk.
+- Pilihan metode pembayaran kasir juga mengikuti pengaturan admin (hanya metode yang tersedia).
 - Keranjang kasir tetap tersimpan sementara di `localStorage` browser admin.
+
+### Pembayaran
+- Tab **Pembayaran** untuk mengisi:
+  - **Nomor rekening** (4–30 digit; boleh spasi, titik, atau tanda hubung), **nama bank** dan **atas nama rekening** (opsional).
+  - **Foto / barcode QRIS** dengan mengunggah gambar PNG, JPG, atau WEBP maksimal 2 MB. Tersedia pratinjau gambar dan tombol **Hapus Gambar QRIS**.
+- Panel menampilkan indikator ketersediaan tiap metode:
+  - **Bayar di kasir (tunai)** selalu tersedia.
+  - **QRIS** tersedia hanya jika gambar QRIS tersimpan.
+  - **Transfer bank** tersedia hanya jika nomor rekening tersimpan.
+- Jika nomor rekening dikosongkan atau gambar QRIS dihapus lalu disimpan, metode tersebut langsung hilang dari pilihan pembayaran pelanggan dan kasir. Server juga menolak `POST /api/orders` dengan metode yang belum tersedia.
+- Gambar QRIS disimpan di database sebagai data URL (bukan file publik terpisah) dan hanya dikirim ke pelanggan saat QRIS aktif.
 
 ### Ketersediaan Menu
 - Melihat seluruh menu beserta harga dan kode.
@@ -391,21 +407,23 @@ Akses: <http://localhost:8080/admin.html> — hanya untuk akun admin yang login.
 - Endpoint `/api/admin/*` (selain login) dilindungi middleware admin; tanpa token akan mendapat HTTP `401`.
 - Teks dinamis di-escape sebelum dirender ke HTML untuk mengurangi risiko XSS.
 - Nomor telepon pelanggan disamarkan pada respons publik; nomor lengkap hanya terlihat di panel admin.
-- Pembayaran **QRIS/Transfer masih simulasi** (tidak terhubung payment gateway) dan belum ada notifikasi WhatsApp otomatis.
+- Label metode pembayaran tidak lagi memakai tag simulasi: `Bayar di kasir (tunai)`, `QRIS`, `Transfer bank`.
+- Pembayaran QRIS/transfer dilakukan manual (menampilkan gambar QRIS atau nomor rekening yang diatur admin) dan dikonfirmasi oleh kasir/admin; belum ada payment gateway atau notifikasi WhatsApp otomatis.
+- Upload QRIS dibatasi tipe gambar PNG/JPG/WEBP, ukuran maksimal 2 MB, dan divalidasi juga di server (format data URL, ukuran, serta signature file).
 - Untuk pemakaian nyata di luar demo/lokal: ganti `JWT_SECRET`, `DB_PASSWORD`, dan gunakan HTTPS di depan aplikasi.
 
 ---
 
 ## 10. Dokumentasi API
 
-Base URL melalui nginx: `http://localhost:8080/api`.
+Base URL melalui nginx: `http://localhost:9137/api`.
 
 ### Publik
 
 | Method | Endpoint | Keterangan |
 | --- | --- | --- |
 | `GET` | `/health` | Cek kesehatan backend + database |
-| `GET` | `/menu` | Daftar menu & topping yang tersedia + aturan biaya |
+| `GET` | `/menu` | Daftar menu & topping tersedia, aturan biaya, `payment_methods` yang aktif, dan `payment_info` (rekening/QRIS) |
 | `POST` | `/orders` | Membuat pesanan pelanggan; body: `customer_name`, `customer_phone`, `pickup_time`, `table_number`, `payment_method`, `items[]` |
 | `GET` | `/orders/:orderNumber` | Melacak pesanan (nomor telepon disamarkan) |
 
@@ -417,7 +435,7 @@ Contoh body `POST /orders`:
   "customer_phone": "081234567890",
   "pickup_time": "18:30",
   "table_number": "5",
-  "payment_method": "QRIS (simulasi)",
+  "payment_method": "QRIS",
   "items": [
     {
       "menu_id": "komplit",
@@ -436,6 +454,8 @@ Contoh body `POST /orders`:
 | --- | --- | --- |
 | `POST` | `/admin/login` | Login admin; body `{ username, password }` → `{ token, admin }` |
 | `GET` | `/admin/me` | Profil admin yang sedang login |
+| `GET` | `/admin/payment-settings` | Pengaturan pembayaran + metode yang aktif |
+| `PUT` | `/admin/payment-settings` | Simpan pengaturan pembayaran; body `{ bank_name?, bank_account_number?, bank_account_name?, qris_image? }` (`qris_image` data URL, `null` untuk menghapus, atau omit agar tidak berubah) |
 | `GET` | `/admin/stats` | Statistik dashboard |
 | `GET` | `/admin/orders` | Daftar pesanan; query opsional `status`, `search` |
 | `GET` | `/admin/orders/:id` | Detail satu pesanan |
@@ -445,8 +465,25 @@ Contoh body `POST /orders`:
 | `GET` | `/admin/menu` | Semua menu & topping (termasuk nonaktif) |
 | `PATCH` | `/admin/menu/:id` | Ubah ketersediaan menu; body `{ available: true/false }` |
 
+Nilai `payment_method` yang valid: `Bayar di kasir (tunai)`, `QRIS`, `Transfer bank`.
 Nilai status pesanan: `received`, `cooking`, `ready`, `completed`, `cancelled`.
 Nilai status pembayaran: `unpaid`, `paid`.
+
+`GET /api/menu` mengembalikan `payment_methods` yang sudah difilter sesuai pengaturan admin. Contoh respons pembayaran:
+
+```json
+{
+  "payment_methods": ["Bayar di kasir (tunai)", "QRIS", "Transfer bank"],
+  "payment_info": {
+    "bank_name": "BCA",
+    "bank_account_number": "1234567890",
+    "bank_account_name": "Seblak Bohay",
+    "qris_image": "data:image/png;base64,..."
+  }
+}
+```
+
+Jika nomor rekening kosong, `Transfer bank` tidak ada di `payment_methods` dan `bank_account_number`/`bank_name`/`bank_account_name` dikembalikan string kosong. Jika QRIS belum diunggah, `QRIS` tidak ada di `payment_methods` dan `qris_image` bernilai `null`.
 
 ---
 
@@ -455,6 +492,7 @@ Nilai status pembayaran: `unpaid`, `paid`.
 File: `database/init.sql`.
 
 - `admins` — akun admin (`username` unik, `password_hash`, `name`, `role`).
+- `payment_settings` — satu baris pengaturan pembayaran (`id = 1`, `bank_name`, `bank_account_number`, `bank_account_name`, `qris_image` berupa data URL, `updated_at`).
 - `menu_items` — menu (`id`, `code`, `name`, `category`, `price`, `image`, `description`, `available`, `sort_order`).
 - `toppings` — topping (`id`, `name`, `price`, `available`, `sort_order`).
 - `orders` — header pesanan (`order_number` unik, data pelanggan, `pickup_time`, `table_number`, metode & status pembayaran, status pesanan, subtotal, biaya kemasan, biaya layanan, total, `notes`, `source`, `cash_received`, `change_amount`, timestamp).
@@ -465,8 +503,8 @@ File: `database/init.sql`.
 
 ## 12. Troubleshooting
 
-**Port 8080 sudah dipakai**
-Ubah `APP_PORT` di `.env` (misal `APP_PORT=8090`), lalu `docker compose up -d`.
+**Port 9137 sudah dipakai**
+Pilih port lain di rentang 9000–9999 yang belum terpakai (misal `APP_PORT=9138`), lalu `docker compose up -d`.
 
 **Container tidak sehat / backend restart terus**
 Lihat log:
